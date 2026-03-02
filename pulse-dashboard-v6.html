@@ -1,0 +1,707 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Pulse — Wealthsimple</title>
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Playfair+Display:wght@400;600;700&family=DM+Sans:wght@300;400;500;600&family=DM+Mono:wght@400;500&display=swap');
+
+:root {
+  --bg: #f7f5f0;
+  --surface: #fff;
+  --surface2: #f0ede6;
+  --border: #e2ddd5;
+  --text: #1a1714;
+  --text2: #6b6560;
+  --text3: #9b958e;
+  --green: #1a7a4a;
+  --green-light: #e8f5ee;
+  --green-mid: #2da866;
+  --amber: #c47d0a;
+  --amber-light: #fef3e0;
+  --red: #c0392b;
+  --red-light: #fcecea;
+  --pulse: #1a3a5c;
+  --pulse-light: #e8eef5;
+  --shadow-lg: 0 8px 32px rgba(0,0,0,0.13);
+}
+
+* { margin:0; padding:0; box-sizing:border-box; }
+body { font-family:'DM Sans',sans-serif; background:var(--bg); color:var(--text); height:100vh; overflow:hidden; font-size:14px; }
+.app { display:flex; height:100vh; }
+
+/* ── SIDEBAR ── */
+.sidebar { width:216px; background:var(--pulse); display:flex; flex-direction:column; flex-shrink:0; }
+.sb-logo { padding:26px 22px 18px; border-bottom:1px solid rgba(255,255,255,0.08); }
+.sb-wordmark { font-family:'Playfair Display',serif; font-size:20px; font-weight:700; color:#fff; }
+.sb-wordmark span { color:#6db8ff; }
+.sb-sub { font-family:'DM Mono',monospace; font-size:9px; color:rgba(255,255,255,0.3); letter-spacing:0.12em; text-transform:uppercase; margin-top:4px; }
+.sb-nav { padding:14px 10px; flex:1; }
+.sb-section { font-family:'DM Mono',monospace; font-size:9px; color:rgba(255,255,255,0.28); letter-spacing:0.12em; text-transform:uppercase; padding:0 12px; margin:14px 0 6px; }
+.sb-item { display:flex; align-items:center; gap:10px; padding:9px 12px; border-radius:6px; color:rgba(255,255,255,0.52); font-size:13px; cursor:pointer; transition:all 0.15s; margin-bottom:1px; }
+.sb-item:hover { background:rgba(255,255,255,0.07); color:rgba(255,255,255,0.88); }
+.sb-item.active { background:rgba(255,255,255,0.13); color:#fff; font-weight:500; }
+.sb-icon { font-size:14px; width:18px; text-align:center; }
+.sb-badge { margin-left:auto; background:#e85d4a; color:white; font-size:10px; font-weight:600; padding:1px 7px; border-radius:10px; font-family:'DM Mono',monospace; }
+.sb-user { padding:14px 16px; border-top:1px solid rgba(255,255,255,0.08); display:flex; align-items:center; gap:10px; }
+.sb-av { width:30px; height:30px; border-radius:50%; background:linear-gradient(135deg,#6db8ff,#3a7bd5); display:flex; align-items:center; justify-content:center; font-size:11px; font-weight:600; color:white; flex-shrink:0; }
+.sb-uname { font-size:12px; color:rgba(255,255,255,0.85); font-weight:500; }
+.sb-urole { font-size:10px; color:rgba(255,255,255,0.32); }
+
+/* ── MAIN ── */
+.main { flex:1; display:flex; flex-direction:column; overflow:hidden; }
+
+/* ── TOPBAR ── */
+.topbar { background:var(--surface); border-bottom:1px solid var(--border); padding:0 24px; height:54px; display:flex; align-items:center; justify-content:space-between; flex-shrink:0; }
+.topbar-title { font-family:'Playfair Display',serif; font-size:17px; font-weight:600; }
+.topbar-right { display:flex; align-items:center; gap:10px; }
+.tstat { display:flex; align-items:center; gap:6px; padding:5px 12px; background:var(--surface2); border:1px solid var(--border); border-radius:4px; font-size:12px; }
+.tstat-dot { width:6px; height:6px; border-radius:50%; background:var(--green-mid); animation:blink 2s infinite; }
+@keyframes blink{0%,100%{opacity:1}50%{opacity:0.3}}
+.tstat span { color:var(--text2); }
+.tstat strong { color:var(--text); }
+
+/* ── CONTENT ── */
+.content { flex:1; display:flex; overflow:hidden; }
+
+/* ── QUEUE PANEL ── */
+.queue-panel { width:360px; flex-shrink:0; background:var(--surface); border-right:1px solid var(--border); display:flex; flex-direction:column; overflow:hidden; }
+
+.qp-header { padding:16px 18px 12px; border-bottom:1px solid var(--border); flex-shrink:0; }
+.qp-title-row { display:flex; align-items:center; justify-content:space-between; margin-bottom:10px; }
+.qp-title { font-size:13px; font-weight:600; }
+.qp-count { font-family:'DM Mono',monospace; font-size:11px; color:var(--text3); }
+.qp-filters { display:flex; gap:4px; }
+.qf { font-size:11px; padding:3px 9px; border:1px solid var(--border); border-radius:3px; background:transparent; color:var(--text2); cursor:pointer; font-family:'DM Sans',sans-serif; transition:all 0.12s; }
+.qf.on { background:var(--pulse); color:white; border-color:var(--pulse); }
+
+/* ── SEARCH ── */
+.search-bar-wrap { padding:10px 14px; border-bottom:1px solid var(--border); background:var(--surface); flex-shrink:0; position:relative; }
+.search-input { width:100%; padding:8px 30px 8px 32px; border:1.5px solid var(--border); border-radius:5px; font-size:13px; font-family:'DM Sans',sans-serif; color:var(--text); background:var(--bg); outline:none; transition:border-color 0.15s; }
+.search-input:focus { border-color:var(--pulse); background:white; }
+.search-input::placeholder { color:var(--text3); }
+.search-icon { position:absolute; left:22px; top:50%; transform:translateY(-50%); font-size:13px; pointer-events:none; }
+.search-clear { position:absolute; right:22px; top:50%; transform:translateY(-50%); font-size:13px; cursor:pointer; color:var(--text3); display:none; }
+.search-clear.vis { display:block; }
+.search-results { background:var(--surface); border-bottom:1px solid var(--border); display:none; max-height:320px; overflow-y:auto; }
+.search-results.vis { display:block; }
+.sr-section-lbl { padding:8px 16px 4px; font-family:'DM Mono',monospace; font-size:9px; text-transform:uppercase; letter-spacing:0.1em; color:var(--text3); background:var(--surface2); }
+.sr-item { display:flex; align-items:center; gap:10px; padding:10px 16px; cursor:pointer; transition:background 0.1s; border-bottom:1px solid var(--border); }
+.sr-item:last-child { border-bottom:none; }
+.sr-item:hover { background:var(--surface2); }
+.sr-item.in-queue { background:var(--pulse-light); }
+.sr-av { width:28px; height:28px; border-radius:50%; display:flex; align-items:center; justify-content:center; font-size:10px; font-weight:600; color:white; flex-shrink:0; }
+.sr-info { flex:1; min-width:0; }
+.sr-name { font-size:13px; font-weight:600; }
+.sr-meta { font-size:11px; color:var(--text3); }
+.sr-tag { font-size:10px; padding:2px 8px; border-radius:10px; font-weight:500; font-family:'DM Mono',monospace; flex-shrink:0; }
+.sr-tag-queue { background:var(--pulse-light); color:var(--pulse); }
+.sr-tag-monitor { background:var(--surface2); color:var(--text3); border:1px solid var(--border); }
+.sr-empty { padding:16px; text-align:center; font-size:13px; color:var(--text3); }
+
+.qp-scroll { overflow-y:auto; flex:1; }
+
+/* ── DAILY DIGEST ── */
+.digest-card { margin:14px 14px 4px; border:1px solid #b8d0e8; border-radius:7px; background:linear-gradient(135deg,#1a3a5c,#2a5a8c); overflow:hidden; }
+.digest-header { display:flex; align-items:center; justify-content:space-between; padding:11px 14px 8px; cursor:pointer; }
+.digest-title-wrap { display:flex; align-items:center; gap:8px; }
+.digest-icon { font-size:14px; }
+.digest-title { font-size:12px; font-weight:600; color:white; }
+.digest-date { font-family:'DM Mono',monospace; font-size:9px; color:rgba(255,255,255,0.45); margin-top:1px; }
+.digest-toggle { font-size:12px; color:rgba(255,255,255,0.5); transition:transform 0.2s; }
+.digest-card.open .digest-toggle { transform:rotate(180deg); }
+.digest-body { display:none; padding:0 14px 13px; }
+.digest-card.open .digest-body { display:block; }
+.digest-intro { font-size:11px; color:rgba(255,255,255,0.55); margin-bottom:10px; line-height:1.5; }
+.digest-item { display:flex; align-items:flex-start; gap:9px; padding:8px 10px; background:rgba(255,255,255,0.07); border-radius:5px; margin-bottom:6px; border-left:3px solid; cursor:pointer; transition:background 0.12s; }
+.digest-item:hover { background:rgba(255,255,255,0.13); }
+.digest-item:last-child { margin-bottom:0; }
+.digest-item.di-deadline { border-left-color:#f0c060; }
+.digest-item.di-market   { border-left-color:#e07070; }
+.digest-item.di-reg      { border-left-color:#70c0a0; }
+.digest-item.di-book     { border-left-color:#a0b8f0; }
+.di-icon { font-size:13px; flex-shrink:0; margin-top:1px; }
+.di-content { flex:1; }
+.di-headline { font-size:12px; font-weight:500; color:white; line-height:1.4; margin-bottom:2px; }
+.di-sub { font-size:11px; color:rgba(255,255,255,0.5); line-height:1.4; }
+.di-clients { font-family:'DM Mono',monospace; font-size:10px; color:#a0c8f0; margin-top:3px; }
+.digest-collapsed-preview { padding:0 14px 11px; display:flex; gap:6px; flex-wrap:wrap; }
+.digest-card.open .digest-collapsed-preview { display:none; }
+.dcp-pill { font-size:10px; padding:2px 8px; border-radius:10px; background:rgba(255,255,255,0.12); color:rgba(255,255,255,0.7); font-family:'DM Mono',monospace; }
+
+/* ── ALERT CARDS ── */
+.queue-section-label { padding:10px 18px 6px; font-family:'DM Mono',monospace; font-size:10px; text-transform:uppercase; letter-spacing:0.1em; color:var(--text3); background:var(--surface); border-bottom:1px solid var(--border); }
+.acard { padding:14px 18px; border-bottom:1px solid var(--border); cursor:pointer; transition:background 0.12s; }
+.acard:hover { background:var(--surface2); }
+.acard.sel { background:var(--pulse-light); border-left:3px solid var(--pulse); }
+.acard.done { opacity:0.42; }
+.ac-top { display:flex; align-items:flex-start; justify-content:space-between; gap:8px; margin-bottom:6px; }
+.ac-name { font-size:14px; font-weight:600; }
+.ac-meta { font-size:11px; color:var(--text3); margin-top:1px; }
+.sig { font-family:'DM Mono',monospace; font-size:9px; font-weight:500; padding:3px 7px; border-radius:3px; letter-spacing:0.05em; text-transform:uppercase; flex-shrink:0; }
+.sig-h { background:#fcecea; color:#c0392b; }
+.sig-m { background:var(--amber-light); color:var(--amber); }
+.ac-moment { font-size:13px; line-height:1.5; margin-bottom:6px; }
+.ac-pulse-note { font-size:11px; color:var(--pulse); background:var(--pulse-light); border-radius:3px; padding:5px 8px; margin-bottom:7px; line-height:1.5; }
+.ac-pulse-note::before { content:'Pulse · '; font-family:'DM Mono',monospace; font-size:10px; font-weight:500; }
+.ac-foot { display:flex; align-items:center; justify-content:space-between; }
+.ac-time { font-family:'DM Mono',monospace; font-size:10px; color:var(--text3); }
+.ac-status { font-size:10px; padding:2px 8px; border-radius:10px; font-weight:500; }
+.st-p { background:#fff8e6; color:#b7791f; }
+.st-a { background:var(--green-light); color:var(--green); }
+.st-r { background:#f4f4f4; color:#888; }
+
+/* ── DETAIL PANEL ── */
+.detail-panel { flex:1; overflow-y:auto; background:var(--bg); }
+.detail-wrap { padding:26px; max-width:680px; }
+.dh { display:flex; align-items:flex-start; justify-content:space-between; margin-bottom:20px; }
+.dh h2 { font-family:'Playfair Display',serif; font-size:22px; font-weight:600; }
+.dh .dm { font-size:13px; color:var(--text2); margin-top:4px; }
+.sec { background:var(--surface); border:1px solid var(--border); border-radius:6px; margin-bottom:13px; overflow:hidden; animation:up 0.18s ease both; }
+@keyframes up { from{opacity:0;transform:translateY(6px)} to{opacity:1;transform:translateY(0)} }
+.sec:nth-child(2){animation-delay:.04s} .sec:nth-child(3){animation-delay:.08s} .sec:nth-child(4){animation-delay:.12s} .sec:nth-child(5){animation-delay:.16s} .sec:nth-child(6){animation-delay:.2s}
+.sec-hd { padding:12px 16px; border-bottom:1px solid var(--border); }
+.sec-lbl { font-family:'DM Mono',monospace; font-size:10px; text-transform:uppercase; letter-spacing:0.1em; color:var(--text3); }
+.sec-bd { padding:14px 16px; font-size:14px; line-height:1.65; color:var(--text); }
+.human-sec { background:#fffbf0; border-color:#f0d080; }
+.human-sec .sec-hd { background:#fffbf0; border-color:#f0d080; }
+.human-sec .sec-lbl { color:#8a6a00; }
+.human-sec .sec-bd { color:#5a4000; }
+.starter-ta { width:100%; font-family:'DM Sans',sans-serif; font-size:14px; line-height:1.65; color:var(--text); border:1.5px solid var(--border); border-radius:4px; padding:11px 13px; background:var(--bg); resize:none; min-height:76px; outline:none; transition:border-color 0.15s; }
+.starter-ta:focus { border-color:var(--pulse); background:white; }
+.edit-hint { font-size:11px; color:var(--text3); margin-top:5px; font-style:italic; }
+.act-bar { display:flex; gap:9px; margin-top:20px; padding-top:18px; border-top:1px solid var(--border); }
+.btn { padding:9px 18px; font-size:13px; font-weight:500; border:none; border-radius:4px; cursor:pointer; font-family:'DM Sans',sans-serif; transition:all 0.15s; display:flex; align-items:center; gap:5px; }
+.btn-app { background:var(--green); color:white; flex:1; }
+.btn-app:hover { background:#155c38; }
+.btn-rej { background:var(--surface); color:var(--text2); border:1px solid var(--border); }
+.btn-rej:hover { background:var(--red-light); color:var(--red); border-color:var(--red); }
+.btn-sv { background:var(--pulse); color:white; }
+.btn-sv:hover { background:#142d4a; }
+.app-banner { background:var(--green-light); border:1px solid #a8d5b8; border-radius:5px; padding:12px 15px; margin-bottom:13px; font-size:13px; color:var(--green); font-weight:500; display:flex; align-items:center; gap:8px; }
+
+/* Digest insight panel (right side) */
+.insight-panel { background:linear-gradient(135deg,#1a3a5c,#2a5a8c); border-radius:6px; padding:20px; }
+.ip-label { font-family:'DM Mono',monospace; font-size:10px; text-transform:uppercase; letter-spacing:0.1em; color:rgba(255,255,255,0.45); margin-bottom:10px; }
+.ip-headline { font-size:18px; font-weight:600; color:white; margin-bottom:10px; line-height:1.4; font-family:'Playfair Display',serif; }
+.ip-body { font-size:13px; color:rgba(255,255,255,0.72); line-height:1.7; margin-bottom:14px; }
+.ip-clients { font-family:'DM Mono',monospace; font-size:11px; color:#a0c8f0; margin-bottom:16px; }
+.ip-back { padding:8px 16px; background:rgba(255,255,255,0.12); color:white; border:1px solid rgba(255,255,255,0.22); border-radius:4px; font-size:12px; font-weight:500; cursor:pointer; font-family:'DM Sans',sans-serif; transition:background 0.15s; }
+.ip-back:hover { background:rgba(255,255,255,0.2); }
+
+/* Client profile panel */
+.profile-panel { }
+.profile-status-tag { display:inline-flex; align-items:center; gap:5px; padding:4px 12px; border-radius:10px; background:var(--surface2); border:1px solid var(--border); font-size:11px; color:var(--text3); font-family:'DM Mono',monospace; }
+
+/* MODAL */
+.modal-overlay { position:fixed; inset:0; background:rgba(0,0,0,0.42); display:flex; align-items:center; justify-content:center; z-index:100; opacity:0; pointer-events:none; transition:opacity 0.18s; }
+.modal-overlay.open { opacity:1; pointer-events:all; }
+.modal { background:white; width:440px; border-radius:8px; overflow:hidden; box-shadow:var(--shadow-lg); transform:translateY(10px); transition:transform 0.18s; }
+.modal-overlay.open .modal { transform:translateY(0); }
+.mphone { background:#1c1c1e; padding:26px 22px 20px; }
+.mph-bar { display:flex; justify-content:space-between; align-items:center; margin-bottom:16px; }
+.mph-time { color:rgba(255,255,255,0.8); font-size:13px; font-weight:600; }
+.mph-icons { color:rgba(255,255,255,0.55); font-size:12px; }
+.notif { background:rgba(255,255,255,0.1); border-radius:12px; padding:13px 14px; }
+.notif-app { display:flex; align-items:center; gap:8px; margin-bottom:8px; }
+.notif-ico { width:26px; height:26px; border-radius:6px; background:linear-gradient(135deg,#1a7a4a,#2da866); display:flex; align-items:center; justify-content:center; font-size:13px; }
+.notif-appname { font-size:11px; color:rgba(255,255,255,0.55); font-weight:500; text-transform:uppercase; letter-spacing:0.05em; }
+.notif-t { font-size:13px; font-weight:600; color:white; margin-bottom:3px; }
+.notif-b { font-size:12px; color:rgba(255,255,255,0.68); line-height:1.5; }
+.mbottom { padding:18px 22px; }
+.mlbl { font-family:'DM Mono',monospace; font-size:10px; text-transform:uppercase; letter-spacing:0.1em; color:var(--text3); margin-bottom:7px; }
+.mmsg { font-size:14px; line-height:1.6; color:var(--text); background:var(--bg); padding:11px 13px; border-radius:4px; border:1px solid var(--border); margin-bottom:14px; }
+.mclose { width:100%; padding:9px; background:var(--pulse); color:white; border:none; border-radius:4px; font-size:13px; font-weight:500; cursor:pointer; font-family:'DM Sans',sans-serif; }
+
+::-webkit-scrollbar { width:4px; }
+::-webkit-scrollbar-track { background:transparent; }
+::-webkit-scrollbar-thumb { background:#d0cbc4; border-radius:2px; }
+</style>
+</head>
+<body>
+<div class="app">
+
+  <!-- SIDEBAR -->
+  <div class="sidebar">
+    <div class="sb-logo">
+      <div class="sb-wordmark">Pulse<span>.</span></div>
+      <div class="sb-sub">Advisor Intelligence</div>
+    </div>
+    <div class="sb-nav">
+      <div class="sb-section">Workspace</div>
+      <div class="sb-item active">
+        <span class="sb-icon">🔔</span> Alert Queue
+        <span class="sb-badge" id="queue-badge">3</span>
+      </div>
+      <div class="sb-section">Tools</div>
+      <div class="sb-item"><span class="sb-icon">👥</span> Clients</div>
+      <div class="sb-item"><span class="sb-icon">✅</span> Approved</div>
+      <div class="sb-item"><span class="sb-icon">⚙️</span> Settings</div>
+    </div>
+    <div class="sb-user">
+      <div class="sb-av">JL</div>
+      <div>
+        <div class="sb-uname">Jamie Liu</div>
+        <div class="sb-urole">Senior Advisor</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- MAIN -->
+  <div class="main">
+
+    <!-- TOPBAR -->
+    <div class="topbar">
+      <div class="topbar-title">Alert Queue</div>
+      <div class="topbar-right">
+        <div class="tstat"><div class="tstat-dot"></div><span>Monitoring</span><strong>&nbsp;147 clients</strong></div>
+        <div class="tstat"><span>Today</span><strong>&nbsp;<span id="pending-count">3</span> pending</strong></div>
+      </div>
+    </div>
+
+    <!-- CONTENT -->
+    <div class="content">
+
+      <!-- QUEUE PANEL -->
+      <div class="queue-panel">
+
+        <div class="qp-header">
+          <div class="qp-title-row">
+            <span class="qp-title">Today's Queue</span>
+            <span class="qp-count" id="q-count">3 pending</span>
+          </div>
+          <div class="qp-filters">
+            <button class="qf on">All</button>
+            <button class="qf">High</button>
+            <button class="qf">Pending</button>
+          </div>
+        </div>
+
+        <!-- SEARCH -->
+        <div class="search-bar-wrap">
+          <span class="search-icon">🔍</span>
+          <input class="search-input" id="client-search" type="text" placeholder="Search all 147 clients…" oninput="handleSearch(this.value)" />
+          <span class="search-clear" id="search-clear" onclick="clearSearch()">✕</span>
+        </div>
+        <div class="search-results" id="search-results"></div>
+
+        <div class="qp-scroll">
+
+          <!-- DIGEST -->
+          <div class="digest-card open" id="digest-card">
+            <div class="digest-header" onclick="toggleDigest()">
+              <div class="digest-title-wrap">
+                <span class="digest-icon">☀️</span>
+                <div>
+                  <div class="digest-title">Morning Briefing</div>
+                  <div class="digest-date">Friday, Feb 28 · 4 insights for your book</div>
+                </div>
+              </div>
+              <span class="digest-toggle">▲</span>
+            </div>
+            <div class="digest-collapsed-preview">
+              <span class="dcp-pill">⏰ RRSP deadline</span>
+              <span class="dcp-pill">📉 TSX volatility</span>
+              <span class="dcp-pill">🏠 FHSA window</span>
+              <span class="dcp-pill">📋 Rate hold</span>
+            </div>
+            <div class="digest-body">
+              <div class="digest-intro">Context Pulse has built for your book today. No action required — carry this into your conversations.</div>
+              <div class="digest-item di-deadline" onclick="showDigest('rrsp')">
+                <span class="di-icon">⏰</span>
+                <div class="di-content">
+                  <div class="di-headline">RRSP deadline is 1 day away — March 1</div>
+                  <div class="di-sub">Contributions today still count for the 2024 tax year. Any client with unused room may be leaving a deduction on the table.</div>
+                  <div class="di-clients">23 of your clients have unused room · 3 already alerted</div>
+                </div>
+              </div>
+              <div class="digest-item di-market" onclick="showDigest('tsx')">
+                <span class="di-icon">📉</span>
+                <div class="di-content">
+                  <div class="di-headline">TSX volatility above 90th percentile this week</div>
+                  <div class="di-sub">Unusually large swings. Pre-retirement clients are statistically more likely to call with anxiety — better to reach out first.</div>
+                  <div class="di-clients">14 pre-retirement clients in your book · David & Carol already flagged</div>
+                </div>
+              </div>
+              <div class="digest-item di-reg" onclick="showDigest('fhsa')">
+                <span class="di-icon">🏠</span>
+                <div class="di-content">
+                  <div class="di-headline">FHSA contribution room resets Jan 1 — 10 months away</div>
+                  <div class="di-sub">Clients with home purchase goals who haven't opened an FHSA are losing room they can never recover.</div>
+                  <div class="di-clients">8 clients with home purchase goals · Priya Sharma already alerted</div>
+                </div>
+              </div>
+              <div class="digest-item di-book" onclick="showDigest('rate')">
+                <span class="di-icon">📋</span>
+                <div class="di-content">
+                  <div class="di-headline">Bank of Canada held rates at 3.0% this week</div>
+                  <div class="di-sub">Forward guidance more dovish than expected. Clients with GIC ladders or variable-rate mortgages may benefit from a brief check-in.</div>
+                  <div class="di-clients">31 clients with fixed income exposure in your book</div>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- ALERTS -->
+          <div class="queue-section-label">Client Alerts — <span id="alert-label">3 pending</span></div>
+
+          <div class="acard sel" id="card-1" onclick="selectAlert(1)">
+            <div class="ac-top">
+              <div><div class="ac-name">Marcus Reid</div><div class="ac-meta">41 · Vancouver · $134k</div></div>
+              <span class="sig sig-h">High</span>
+            </div>
+            <div class="ac-moment">$12,000 inheritance detected — RRSP room and retirement goal opportunity.</div>
+            <div class="ac-pulse-note">1 of 23 clients with unused RRSP room. Surfaced now: inheritance + deadline tomorrow + retirement anxiety = time-critical.</div>
+            <div class="ac-foot"><span class="ac-time">2h ago</span><span class="ac-status st-p">Pending</span></div>
+          </div>
+
+          <div class="acard" id="card-2" onclick="selectAlert(2)">
+            <div class="ac-top">
+              <div><div class="ac-name">Priya Sharma</div><div class="ac-meta">29 · Toronto · $41k</div></div>
+              <span class="sig sig-m">High</span>
+            </div>
+            <div class="ac-moment">3 FHSA enquiries in 14 days — intent without action as home purchase window narrows.</div>
+            <div class="ac-pulse-note">1 of 8 clients with home purchase goals. Held 12h to avoid overlap with a support ticket.</div>
+            <div class="ac-foot"><span class="ac-time">5h ago</span><span class="ac-status st-p">Pending</span></div>
+          </div>
+
+          <div class="acard" id="card-3" onclick="selectAlert(3)">
+            <div class="ac-top">
+              <div><div class="ac-name">David & Carol Okonkwo</div><div class="ac-meta">58 · Ottawa · $312k</div></div>
+              <span class="sig sig-h">High</span>
+            </div>
+            <div class="ac-moment">TSX −6% this week. Portfolio 70% Canadian equities — above risk tolerance, 4 years to retirement.</div>
+            <div class="ac-pulse-note">1 of 14 pre-retirement clients. High-volatility week — best to reach out before they call you.</div>
+            <div class="ac-foot"><span class="ac-time">Yesterday</span><span class="ac-status st-p">Pending</span></div>
+          </div>
+
+        </div>
+      </div>
+
+      <!-- DETAIL PANEL -->
+      <div class="detail-panel">
+        <div class="detail-wrap" id="detail-wrap"></div>
+      </div>
+
+    </div>
+  </div>
+</div>
+
+<!-- MODAL -->
+<div class="modal-overlay" id="modal" onclick="closeModal(event)">
+  <div class="modal">
+    <div class="mphone">
+      <div class="mph-bar"><span class="mph-time">9:41 AM</span><span class="mph-icons">●●● ▲ 🔋</span></div>
+      <div class="notif">
+        <div class="notif-app"><div class="notif-ico">💚</div><span class="notif-appname">Wealthsimple</span></div>
+        <div class="notif-t">A note from your advisor</div>
+        <div class="notif-b" id="modal-short"></div>
+      </div>
+    </div>
+    <div class="mbottom">
+      <div class="mlbl">Full message to client</div>
+      <div class="mmsg" id="modal-full"></div>
+      <button class="mclose" onclick="closeModal()">Close preview</button>
+    </div>
+  </div>
+</div>
+
+<script>
+// ── ALERT DATA ──
+const alerts = {
+  1: {
+    name:'Marcus Reid', meta:'41 · High school teacher · Vancouver · Balanced · $134,000 AUM',
+    signal:'High', sigClass:'sig-h',
+    moment:'Marcus received a $12,000 inheritance currently sitting in cash — an immediate opportunity aligned with tomorrow\'s RRSP deadline.',
+    context:'Marcus wants to retire at 60 with $800,000 and has expressed anxiety his pension may not be enough. With $14,200 of RRSP room and the deadline tomorrow, this is time-critical. Bond yields at a 3-month high make the fixed-income component more attractive than earlier this year.',
+    watch:'Marcus has expressed anxiety about not having enough. Lead with reassurance. The deadline adds urgency — but don\'t let that urgency become pressure. Let him decide the pace.',
+    starter:'Marcus, I noticed the recent deposit come in — with the RRSP deadline tomorrow, this could be a really meaningful moment for your retirement plan. I\'d love to walk you through a couple of options if you have 20 minutes today.',
+    action:'Confirm whether he wants to allocate some or all of the $12,000 to his RRSP before the March 1 deadline. Reassess whether a slightly more growth-oriented allocation is appropriate given his long-term goal.',
+    humanOnly:'Any RRSP contribution or allocation change requires updated suitability confirmation and documented client consent under CIRO KYC obligations. Pulse does not initiate or recommend specific transactions. Decision custody transfers to the advisor at this point.',
+    approved:false, rejected:false
+  },
+  2: {
+    name:'Priya Sharma', meta:'29 · First-generation immigrant · Toronto · Growth · $41,000 AUM',
+    signal:'High', sigClass:'sig-m',
+    moment:'Priya submitted three FHSA-related support enquiries in two weeks without opening an account — active intent blocked by friction as her home purchase window narrows.',
+    context:'Priya is focused on her first home — time-sensitive and emotionally significant. Repeated research without conversion suggests hesitation or friction. Annual FHSA contribution room resets January 1 — every month she delays is room she cannot reclaim.',
+    watch:'Don\'t make Priya feel observed. Frame this as a proactive check-in — not a response to her support tickets. She may feel overwhelmed. Keep it warm and low-pressure.',
+    starter:'Priya, I wanted to reach out about the FHSA — given your timeline, there might be a window worth looking at together soon. Happy to walk you through it whenever works for you.',
+    action:'Clarify her intended purchase timeline. Determine whether opening and funding an FHSA immediately aligns with her cash flow and savings capacity.',
+    humanOnly:'Opening a registered account and recommending contribution levels requires client confirmation and documented suitability review under CIRO regulations. Pulse surfaces the moment — decision custody transfers to the advisor at this point.',
+    approved:false, rejected:false
+  },
+  3: {
+    name:'David & Carol Okonkwo', meta:'58 · Dual income · Ottawa · Balanced · $312,000 AUM · Retiring in 4 years',
+    signal:'High', sigClass:'sig-h',
+    moment:'TSX declined 6% this week. David & Carol\'s portfolio remains 70% Canadian equities — above stated risk tolerance with retirement four years away.',
+    context:'With retirement in four years they\'re entering the critical pre-retirement window where sequence-of-returns risk is most impactful. A portfolio overweight in domestic equities increases volatility at exactly the time capital preservation should gain priority.',
+    watch:'Market downturns are emotionally hard near retirement. This call is as much about reassurance as portfolio mechanics. Lead with calm confidence. Don\'t open with numbers — open with their plan.',
+    starter:'David, Carol — with the market movement this week, I wanted to make sure your portfolio is positioned the way you\'d want it heading into the final stretch. Can we find 20 minutes this week?',
+    action:'Review asset allocation relative to retirement timeline. Consider reducing Canadian equity concentration to better align with stated risk tolerance and income needs in retirement.',
+    humanOnly:'Any reallocation must follow documented suitability reassessment and client authorization under CIRO portfolio management requirements. This alert does not constitute a rebalancing recommendation. Decision custody transfers to the advisor at this point.',
+    approved:false, rejected:false
+  }
+};
+
+// ── CLIENT DATABASE ──
+const allClients = [
+  {id:1,  name:'Marcus Reid',          meta:'41 · Vancouver · $134k',      inQueue:true,  color:'linear-gradient(135deg,#3a7bd5,#2a5a9c)', initials:'MR'},
+  {id:2,  name:'Priya Sharma',         meta:'29 · Toronto · $41k',         inQueue:true,  color:'linear-gradient(135deg,#c47d0a,#a06008)', initials:'PS'},
+  {id:3,  name:'David & Carol Okonkwo',meta:'58 · Ottawa · $312k',         inQueue:true,  color:'linear-gradient(135deg,#c0392b,#922b21)', initials:'DO'},
+  {id:null,name:'Thomas Nguyen',       meta:'44 · Calgary · $98k',         inQueue:false, color:'linear-gradient(135deg,#2da866,#1a7a4a)', initials:'TN'},
+  {id:null,name:'Sandra Kim',          meta:'38 · Vancouver · $67k',       inQueue:false, color:'linear-gradient(135deg,#7a3a8c,#5c2a6c)', initials:'SK'},
+  {id:null,name:'Raj & Leena Patel',   meta:'52 · Mississauga · $203k',    inQueue:false, color:'linear-gradient(135deg,#1a3a5c,#2a5a8c)', initials:'RP'},
+  {id:null,name:'Yuki Larsen',         meta:'34 · Montreal · $55k',        inQueue:false, color:'linear-gradient(135deg,#c47d0a,#8a5500)', initials:'YL'},
+  {id:null,name:'Ben Marchetti',       meta:'47 · Toronto · $178k',        inQueue:false, color:'linear-gradient(135deg,#c0392b,#7a1a10)', initials:'BM'},
+  {id:null,name:'Amara Fekadu',        meta:'31 · Edmonton · $33k',        inQueue:false, color:'linear-gradient(135deg,#1a7a4a,#0a4a2a)', initials:'AF'},
+  {id:null,name:'Chen Wei',            meta:'55 · Richmond · $445k',       inQueue:false, color:'linear-gradient(135deg,#3a7bd5,#1a4a9c)', initials:'CW'},
+  {id:null,name:'Fatima Al-Hassan',    meta:'29 · Scarborough · $28k',     inQueue:false, color:'linear-gradient(135deg,#c47d0a,#a06008)', initials:'FA'},
+  {id:null,name:'Robert & Susan Bains',meta:'61 · Kelowna · $520k',        inQueue:false, color:'linear-gradient(135deg,#2da866,#155c38)', initials:'RB'},
+  {id:null,name:'Mehdi Nazari',        meta:'36 · Burnaby · $82k',         inQueue:false, color:'linear-gradient(135deg,#7a3a8c,#4a1a6c)', initials:'MN'},
+  {id:null,name:'Diana Torres',        meta:'43 · Ottawa · $156k',         inQueue:false, color:'linear-gradient(135deg,#1a3a5c,#3a6a9c)', initials:'DT'},
+  {id:null,name:'James Okafor',        meta:'50 · Hamilton · $234k',       inQueue:false, color:'linear-gradient(135deg,#c0392b,#8a1a1a)', initials:'JO'},
+  {id:null,name:'Kenji Watanabe',      meta:'39 · North York · $91k',      inQueue:false, color:'linear-gradient(135deg,#3a7bd5,#2a4a8c)', initials:'KW'},
+  {id:null,name:'Sophie Tremblay',     meta:'27 · Quebec City · $19k',     inQueue:false, color:'linear-gradient(135deg,#2da866,#1a6a3a)', initials:'ST'},
+  {id:null,name:'Ivan & Maria Petrov', meta:'58 · Winnipeg · $387k',       inQueue:false, color:'linear-gradient(135deg,#c47d0a,#7a4a00)', initials:'IP'},
+  {id:null,name:'Aisha Mohammed',      meta:'33 · Brampton · $44k',        inQueue:false, color:'linear-gradient(135deg,#7a3a8c,#3a1a5c)', initials:'AM'},
+  {id:null,name:'Liam Fitzgerald',     meta:'45 · Halifax · $143k',        inQueue:false, color:'linear-gradient(135deg,#1a3a5c,#2a5a7c)', initials:'LF'},
+];
+
+// ── DIGEST DATA ──
+const digestData = {
+  rrsp: {
+    headline:'RRSP Deadline — Tomorrow, March 1',
+    body:'Contributions made today still count toward the 2024 tax year. For clients in higher income brackets, a last-minute RRSP contribution can meaningfully reduce their tax bill. Marcus Reid\'s alert is already in your queue — but 20 other clients with unused room have not yet been contacted. Pulse held those alerts because no triggering event had occurred. The deadline itself is now the trigger.',
+    clients:'23 clients with unused room · Marcus Reid already alerted · 20 not yet contacted'
+  },
+  tsx: {
+    headline:'TSX Volatility — Above 90th Percentile This Week',
+    body:'Market swings this week are unusually large by historical standards. Research consistently shows that pre-retirement clients are more likely to make emotionally-driven portfolio decisions during high-volatility periods — and that proactive advisor contact significantly reduces this risk. David & Carol\'s alert is already in your queue.',
+    clients:'14 pre-retirement clients in your book · David & Carol already alerted'
+  },
+  fhsa: {
+    headline:'FHSA Contribution Room — Resets January 1',
+    body:'Clients with first-home purchase goals who haven\'t yet opened an FHSA are losing contribution room they can never recover. The lifetime limit is $40,000 — but it accumulates at $8,000 per year only from the year the account is opened. A client who opens in 2026 instead of 2025 loses $8,000 of lifetime room permanently.',
+    clients:'8 clients with home purchase goals · Priya Sharma already alerted'
+  },
+  rate: {
+    headline:'Bank of Canada — Rate Hold at 3.0%',
+    body:'The Bank of Canada held rates this week but signalled a more dovish stance than expected, suggesting cuts may come sooner than markets had priced in. For clients with GIC ladders or variable-rate mortgages, this is worth a brief mention in your next conversation. No urgent action required — but being the advisor who proactively brings this up is the difference between a transactional relationship and a trusted one.',
+    clients:'31 clients with fixed income exposure in your book'
+  }
+};
+
+let selected = 1;
+
+// ── ALERT FUNCTIONS ──
+function selectAlert(id) {
+  selected = id;
+  document.querySelectorAll('.acard').forEach(c => c.classList.remove('sel'));
+  document.getElementById('card-'+id).classList.add('sel');
+  renderDetail(id);
+}
+
+function renderDetail(id) {
+  const a = alerts[id];
+  const isApp = a.approved, isRej = a.rejected;
+  const banner = isApp ? `<div class="app-banner">✅ Approved and sent to ${a.name.split(' ')[0]}. Decision logged.</div>` : '';
+  const bar = isApp||isRej ? '' : `
+    <div class="act-bar">
+      <button class="btn btn-rej" onclick="rejectAlert(${id})">✕ &nbsp;Reject</button>
+      <button class="btn btn-sv" onclick="saveEdit(${id})">Save edits</button>
+      <button class="btn btn-app" onclick="approveAlert(${id})">✓ &nbsp;Approve & Send</button>
+    </div>`;
+  document.getElementById('detail-wrap').innerHTML = `
+    ${banner}
+    <div class="dh">
+      <div><h2>${a.name}</h2><div class="dm">${a.meta}</div></div>
+      <span class="sig ${a.sigClass}" style="font-size:11px;padding:5px 12px;">Signal: ${a.signal}</span>
+    </div>
+    <div class="sec"><div class="sec-hd"><span class="sec-lbl">⚡ Moment</span></div><div class="sec-bd">${a.moment}</div></div>
+    <div class="sec"><div class="sec-hd"><span class="sec-lbl">📋 Context</span></div><div class="sec-bd">${a.context}</div></div>
+    <div class="sec"><div class="sec-hd"><span class="sec-lbl">👁 Watch For</span></div><div class="sec-bd">${a.watch}</div></div>
+    <div class="sec">
+      <div class="sec-hd"><span class="sec-lbl">💬 Suggested Conversation Starter — edit before approving</span></div>
+      <div class="sec-bd">
+        <textarea class="starter-ta" id="starter-${id}" ${isApp||isRej?'disabled':''}>${a.starter}</textarea>
+        <div class="edit-hint">This is what will reach the client. Personalise it — it should sound like you, not a template.</div>
+      </div>
+    </div>
+    <div class="sec"><div class="sec-hd"><span class="sec-lbl">📌 Action Required</span></div><div class="sec-bd">${a.action}</div></div>
+    <div class="sec human-sec">
+      <div class="sec-hd"><span class="sec-lbl">🔒 Human Only — Decision custody transfers here</span></div>
+      <div class="sec-bd">${a.humanOnly}</div>
+    </div>
+    ${bar}`;
+  document.getElementById('card-'+id).classList.add('sel');
+}
+
+function saveEdit(id) {
+  alerts[id].starter = document.getElementById('starter-'+id).value;
+  showToast('Edits saved.');
+}
+
+function approveAlert(id) {
+  saveEdit(id);
+  alerts[id].approved = true;
+  const card = document.getElementById('card-'+id);
+  card.querySelector('.ac-status').textContent = 'Approved';
+  card.querySelector('.ac-status').className = 'ac-status st-a';
+  card.classList.add('done');
+  const a = alerts[id];
+  document.getElementById('modal-short').textContent = a.starter.substring(0,80)+'...';
+  document.getElementById('modal-full').textContent = a.starter;
+  document.getElementById('modal').classList.add('open');
+  renderDetail(id);
+  updateCounts();
+}
+
+function rejectAlert(id) {
+  alerts[id].rejected = true;
+  const card = document.getElementById('card-'+id);
+  card.querySelector('.ac-status').textContent = 'Rejected';
+  card.querySelector('.ac-status').className = 'ac-status st-r';
+  card.classList.add('done');
+  renderDetail(id);
+  updateCounts();
+  showToast('Rejected. Decision logged.');
+}
+
+function updateCounts() {
+  const p = Object.values(alerts).filter(a => !a.approved && !a.rejected).length;
+  document.getElementById('q-count').textContent = `${p} pending`;
+  document.getElementById('queue-badge').textContent = p;
+  document.getElementById('pending-count').textContent = p;
+  document.getElementById('alert-label').textContent = `${p} pending`;
+}
+
+// ── DIGEST ──
+function toggleDigest() {
+  document.getElementById('digest-card').classList.toggle('open');
+}
+
+function showDigest(key) {
+  const d = digestData[key];
+  document.querySelectorAll('.acard').forEach(c => c.classList.remove('sel'));
+  document.getElementById('detail-wrap').innerHTML = `
+    <div class="insight-panel">
+      <div class="ip-label">☀️ Morning Briefing · Friday, February 28</div>
+      <div class="ip-headline">${d.headline}</div>
+      <div class="ip-body">${d.body}</div>
+      <div class="ip-clients">${d.clients}</div>
+      <button class="ip-back" onclick="selectAlert(${selected})">← Back to alert queue</button>
+    </div>`;
+}
+
+// ── SEARCH ──
+function handleSearch(val) {
+  const clear = document.getElementById('search-clear');
+  const resultsEl = document.getElementById('search-results');
+  const v = val.trim().toLowerCase();
+  if (!v) { clearSearch(); return; }
+  clear.classList.add('vis');
+  const matches = allClients.filter(c =>
+    c.name.toLowerCase().includes(v) || c.meta.toLowerCase().includes(v)
+  );
+  if (!matches.length) {
+    resultsEl.innerHTML = `<div class="sr-empty">No clients match "${val}"</div>`;
+  } else {
+    const inQ  = matches.filter(c => c.inQueue);
+    const rest = matches.filter(c => !c.inQueue);
+    let html = '';
+    if (inQ.length) {
+      html += `<div class="sr-section-lbl">In your queue today</div>`;
+      inQ.forEach(c => {
+        html += `<div class="sr-item in-queue" onclick="selectAlert(${c.id});clearSearch()">
+          <div class="sr-av" style="background:${c.color}">${c.initials}</div>
+          <div class="sr-info"><div class="sr-name">${hl(c.name,v)}</div><div class="sr-meta">${c.meta}</div></div>
+          <span class="sr-tag sr-tag-queue">In queue</span>
+        </div>`;
+      });
+    }
+    if (rest.length) {
+      html += `<div class="sr-section-lbl">All 147 clients</div>`;
+      rest.slice(0,6).forEach(c => {
+        html += `<div class="sr-item" onclick="showClientProfile('${c.name}','${c.meta}');clearSearch()">
+          <div class="sr-av" style="background:${c.color}">${c.initials}</div>
+          <div class="sr-info"><div class="sr-name">${hl(c.name,v)}</div><div class="sr-meta">${c.meta}</div></div>
+          <span class="sr-tag sr-tag-monitor">Monitored</span>
+        </div>`;
+      });
+      if (rest.length > 6) html += `<div class="sr-empty" style="padding:8px 16px;text-align:left;font-size:12px;">+${rest.length-6} more — refine your search</div>`;
+    }
+    resultsEl.innerHTML = html;
+  }
+  resultsEl.classList.add('vis');
+}
+
+function hl(name, q) {
+  const i = name.toLowerCase().indexOf(q);
+  if (i === -1) return name;
+  return name.slice(0,i) + `<strong style="color:var(--pulse)">${name.slice(i,i+q.length)}</strong>` + name.slice(i+q.length);
+}
+
+function clearSearch() {
+  document.getElementById('client-search').value = '';
+  document.getElementById('search-clear').classList.remove('vis');
+  document.getElementById('search-results').classList.remove('vis');
+  document.getElementById('search-results').innerHTML = '';
+}
+
+function showClientProfile(name, meta) {
+  document.querySelectorAll('.acard').forEach(c => c.classList.remove('sel'));
+  document.getElementById('detail-wrap').innerHTML = `
+    <div class="dh">
+      <div><h2>${name}</h2><div class="dm">${meta}</div></div>
+      <span class="profile-status-tag">Monitored · No active alert</span>
+    </div>
+    <div class="sec">
+      <div class="sec-hd"><span class="sec-lbl">📋 Client Status</span></div>
+      <div class="sec-bd">Pulse is monitoring this client continuously. No alert has been generated yet — either no meaningful signal combination has occurred, or a signal was detected but confidence did not meet the threshold for your queue.</div>
+    </div>
+    <div class="sec">
+      <div class="sec-hd"><span class="sec-lbl">🕐 Last Advisor Contact</span></div>
+      <div class="sec-bd" style="color:var(--text2);">6 weeks ago · No Pulse-triggered touchpoint on record.</div>
+    </div>
+    <div class="sec">
+      <div class="sec-hd"><span class="sec-lbl">⚡ Proactive Outreach</span></div>
+      <div class="sec-bd">
+        If you'd like to reach out proactively, Pulse can generate a conversation starter based on this client's current profile and goals — without waiting for a triggering event.
+        <div style="margin-top:12px;">
+          <button class="btn btn-sv" onclick="showToast('Proactive alert generated for ${name} — added to your queue.')">Generate proactive alert</button>
+        </div>
+      </div>
+    </div>`;
+}
+
+// ── MODAL ──
+function closeModal(e) {
+  if (!e || e.target === document.getElementById('modal')) {
+    document.getElementById('modal').classList.remove('open');
+  }
+}
+
+// ── TOAST ──
+function showToast(msg) {
+  const t = document.createElement('div');
+  t.textContent = msg;
+  t.style.cssText = `position:fixed;bottom:22px;left:50%;transform:translateX(-50%);background:var(--pulse);color:white;padding:9px 18px;border-radius:4px;font-size:13px;font-family:'DM Sans',sans-serif;z-index:200;white-space:nowrap;box-shadow:0 4px 16px rgba(0,0,0,0.18);`;
+  document.body.appendChild(t);
+  setTimeout(() => t.remove(), 2800);
+}
+
+// ── OUTSIDE CLICK ──
+document.addEventListener('click', e => {
+  const wrap = document.getElementById('client-search')?.closest('.search-bar-wrap');
+  if (wrap && !wrap.contains(e.target)) {
+    document.getElementById('search-results')?.classList.remove('vis');
+  }
+});
+
+// Init
+renderDetail(1);
+</script>
+</body>
+</html>
